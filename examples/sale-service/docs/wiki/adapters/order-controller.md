@@ -6,5 +6,4 @@ status: current
 
 # OrderController
 
-The HTTP endpoint for [Place an order](../application/place-an-order.md) and
-[Pay for an order](../application/pay-for-an-order.md).
+The HTTP endpoint for orders. It runs on [Spring Web](../drivers/spring-web.md).

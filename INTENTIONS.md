@@ -81,7 +81,7 @@ These parts are not new. The documentation must name each source.
 
 | Element of the model | Source |
 | --- | --- |
-| Domain, application, adapters, drivers | Hexagonal architecture (Cockburn), Clean Architecture (Martin) |
+| Domain, application, adapters, drivers | Hexagonal architecture (Cockburn), Clean Architecture (Martin). Deviation: ports are in the adapters layer, a port page has no separate implementation page, and links in the solution space go up. See OP-01. |
 | Entities, rules, problem space and solution space | Domain-Driven Design (Evans) |
 | Personas, use cases | Cockburn use cases, UML actors |
 | Requirement statements | EARS (Mavin) |
@@ -142,16 +142,16 @@ Two consequences:
 
 | ID | Open point | Context | Next step |
 | --- | --- | --- | --- |
-| OP-01 | Do the layers have a function in the wiki? | In code, a layer controls coupling. A Markdown link creates no coupling, so the argument of stability does not transfer. Layers can still give a direction to queries (upward for impact, downward for context). | Decide after OP-08. Keep the layers only if queries need them. |
+| OP-01 | Do the layers have a function in the wiki? | In code, a layer controls coupling. A Markdown link creates no coupling, so the argument of stability does not transfer. Layers can still give a direction to queries (upward for impact, downward for context). Decided in part (2026-11-29): ports are in layer 3 with the adapters, and links in the solution space go up, from the use cases to the drivers. A port page also describes its implementation and links directly to its drivers; the kind `adapter` is removed. Reason: the wiki is not code and does not show the decoupling of the code. This is a deviation from hexagonal architecture, recorded in ADR-000. | Decide after OP-08. Keep the layers only if queries need them. |
 | OP-02 | Are personas a layer? | Reference models (Hexagonal, Clean Architecture, UML, C4, arc42) put actors outside the system, not in a layer. Hexagonal and C4 put people and external systems in the same category. In the example wiki, no node page links to a persona. Only requirement front matter does. | Option A: keep layer 1, add a primary actor link from each use case (Cockburn), separate `role` (layer 0) from `persona`. Option B: actors become a context category outside the layers. Decide after OP-08. |
 | OP-03 | What is the correct size of a page? | "One fact on one page" prevents copies. It also makes very small pages that are hard to read. No evidence gives an optimum. | Test the option to keep a rule as a section of its entity page. |
 | OP-04 | Which rules are necessary? | 11 rules and 17 kinds are a cost to learn. Complexity reduces adoption. | Remove each rule that no query needs. Arrange the rest as levels of adoption. |
 | OP-05 | How does the wiki connect to OpenSpec and Spec Kit? | OpenSpec keeps current specifications as flat documents and applies deltas. Spec Kit keeps one folder for each feature. ADR-001 is very similar to OpenSpec. | Define the integration before more work on ADR-001. |
 | OP-06 | What failed in OpenSpec and Spec Kit? | Not answered yet. Possible causes: too much context, missing cross-cutting rules, information spread across feature folders, out-of-date specifications. Each cause points to a different part of the schema. | The author answers. |
-| OP-07 | Where is the schema stored? | Today the schema is in Python dictionaries in `tools/wiki_graph.py`. Other teams cannot change it without a change to the code. | Move the schema to a declarative file (YAML or LinkML). Make the check a generic engine. |
+| OP-07 | Where is the schema stored? | Done in part. The schema is in `schema/layered-wiki.json` (JSON, because the script uses the Python standard library only). The script and the view read it. The checks L4, L6 and L8 to L11 do not use it yet. | Make the checks a generic engine that reads the schema. |
 | OP-08 | Which queries do the agents need? | The schema must come from the queries. | List 3 to 5 queries for each agent: maintainer, analyst, coding. |
 | OP-09 | How to prove the value? | The project history of 6 months is available. | Replay 20 to 40 past changes. Compare the context from (a) the spec-driven tool, (b) vector search, (c) graph queries. Measure precision, recall and tokens. Then replay a subset with an agent and compare the results. |
-| OP-10 | Export to standard formats | An export to JSON-LD or JSON makes SPARQL, SHACL, graph databases and GraphRAG tools usable. | Add an export option to the script. |
+| OP-10 | Export to standard formats | Done in part. `build/graph.json` uses the node-link format of NetworkX and D3. It is the input of the view, and later of the queries. JSON-LD is not done. JSON-LD makes SPARQL and SHACL tools usable. | Add a JSON-LD export when a tool needs it. |
 | OP-11 | How to measure the LLM checks? | ADR-000 has an LLM pass for contradictions and missing domain terms. Its value is unknown. | Define a measure before the LLM pass becomes part of the continuous integration. |
 | OP-12 | The term "edge page" | It is correct in graph terms. Users of traceability tools say "item" or "need". | Explain the term in the documentation. |
 

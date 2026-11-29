@@ -1,0 +1,63 @@
+{
+  "schema": "layered-wiki",
+  "version": "0.1.0",
+  "description": "The documentation model of ADR-000: layers, node kinds, edge kinds and their links. The build script and the view read this file only.",
+  "statuses": ["draft", "current", "retired"],
+  "structuralLinks": {
+    "toEdgePages": false
+  },
+  "spaces": [
+    { "id": "problem", "name": "Problem space", "layers": [0, 1, 2], "direction": "down", "color": "#9aa0a6",
+      "description": "A structural link goes down, toward the domain." },
+    { "id": "solution", "name": "Solution space", "layers": [2, 3, 4], "direction": "up", "color": "#c8ccd2",
+      "description": "A structural link goes up, from the use cases to the adapters and to the drivers." }
+  ],
+  "layers": [
+    { "rank": 0, "name": "Domain", "kinds": ["entity", "concept", "role", "rule"], "color": "#4e79a7" },
+    { "rank": 1, "name": "Actors", "kinds": ["persona"], "color": "#59a14f" },
+    { "rank": 2, "name": "Application", "kinds": ["use-case"], "color": "#76b7b2" },
+    { "rank": 3, "name": "Adapters", "kinds": ["port", "endpoint", "command", "ui", "event", "config"], "color": "#f28e2b" },
+    { "rank": 4, "name": "Drivers", "kinds": ["driver"], "color": "#9c755f" }
+  ],
+  "edgeKinds": [
+    {
+      "kind": "requirement",
+      "name": "Requirements",
+      "space": "problem",
+      "color": "#edc948",
+      "attributes": [],
+      "members": [
+        { "field": "actors", "kinds": ["persona"], "min": 1 },
+        { "field": "domain", "layers": [0], "min": 0 },
+        { "field": "use_cases", "kinds": ["use-case"], "min": 1 }
+      ],
+      "cites": { "field": "cites", "kinds": ["requirement", "scenario"] }
+    },
+    {
+      "kind": "scenario",
+      "name": "Scenarios",
+      "space": "problem",
+      "color": "#ff9da7",
+      "attributes": ["quality"],
+      "members": [
+        { "field": "actors", "kinds": ["persona"], "min": 0 },
+        { "field": "domain", "layers": [0], "min": 0 },
+        { "field": "use_cases", "kinds": ["use-case"], "min": 1 }
+      ],
+      "cites": { "field": "cites", "kinds": ["requirement", "scenario"] }
+    },
+    {
+      "kind": "decision",
+      "name": "Decisions",
+      "space": "solution",
+      "color": "#b07aa1",
+      "attributes": ["date"],
+      "members": [
+        { "field": "application", "kinds": ["use-case"], "min": 1 },
+        { "field": "adapters", "layers": [3], "min": 0 },
+        { "field": "drivers", "layers": [4], "min": 0 }
+      ],
+      "cites": { "field": "cites", "kinds": ["requirement", "scenario", "decision"] }
+    }
+  ]
+}

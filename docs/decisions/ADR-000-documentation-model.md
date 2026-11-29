@@ -36,8 +36,8 @@ layer is more stable.
 | --- | --- | --- |
 | 0 | Domain | `entity`, `concept`, `role`, `rule` |
 | 1 | Actors | `persona` |
-| 2 | Application | `use-case`, `port` |
-| 3 | Adapters | `adapter`, `endpoint`, `command`, `ui`, `event`, `config` |
+| 2 | Application | `use-case` |
+| 3 | Adapters | `port`, `endpoint`, `command`, `ui`, `event`, `config` |
 | 4 | Drivers | `driver` |
 
 The `kind` sets the layer. A page has no `layer` field.
@@ -46,8 +46,8 @@ The `kind` sets the layer. A page has no `layer` field.
 
 - Layers 0, 1 and 2 are the problem space: who needs what from the domain.
 - Layers 2, 3 and 4 are the solution space: how the system gives it.
-- Layer 2 is the hinge. A use case faces the problem space. A port faces the solution
-  space. A link from a use case to a port joins the two spaces.
+- Layer 2 is the hinge. A use case links down to the problem space and up to the
+  solution space. The use cases join the two spaces.
 
 ### Nodes and edges
 
@@ -63,12 +63,21 @@ Edge pages are first-class pages.
 ### Links
 
 **Structural links** are in the body of node pages. They state facts, for example
-"A payment belongs to an order". A structural link goes to the same layer or to a lower
-layer.
+"A payment belongs to an order". A structural link stays in its layer, or goes away from
+layer 2 in the direction of its space:
 
-A driver page links to its adapter, but in the code the adapter imports the driver. The
-rule is about stability, not about imports. A third-party library changes most often,
-so it is in the outer layer.
+- In the problem space, a link goes down, toward the domain. For example, a use case
+  links to an entity, and a persona links to an entity.
+- In the solution space, a link goes up, from the use cases to the adapters and to the
+  drivers. For example, a use case links to a port, and a port links to its driver.
+- A link from layer 3 or 4 to layer 0 or 1 is not permitted. A port names a domain
+  object in plain text. The use case links to both.
+
+The wiki is not code. It does not show the decoupling of the code. A port page also
+describes the code that implements the port. The wiki has no separate page for that
+code, for example no page `PostgresOrderRepository` next to the page `OrderRepository`.
+The port page links directly to its drivers. A link follows the path of a reader, from
+the use case outward, not the direction of the imports.
 
 **Relational links** are in the front matter of edge pages:
 
@@ -76,7 +85,7 @@ so it is in the outer layer.
 | --- | --- | --- | --- |
 | `requirement` | Layers 0 and 1, use cases | One or more personas, one or more use cases | Requirements, scenarios |
 | `scenario` | Layers 0 and 1, use cases | One or more use cases | Requirements, scenarios |
-| `decision` | Use cases, ports, layers 3 and 4 | One or more layer 2 nodes | Requirements, scenarios, decisions |
+| `decision` | Use cases, layers 3 and 4 | One or more use cases | Requirements, scenarios, decisions |
 
 - A decision can cite a requirement. A requirement never cites a decision. Thus the
   requirements stay independent of the design.
@@ -140,7 +149,7 @@ continuous integration runs it.
 | --- | --- |
 | L1 | Each page has a known `kind` and a known `module`. |
 | L2 | Each link goes to a page that exists. |
-| L3 | Each structural link goes to the same layer or to a lower layer. |
+| L3 | Each structural link stays in its layer, or goes in the direction of its space: down in the problem space, up in the solution space. |
 | L4 | Each structural link obeys the module dependencies. |
 | L5 | Each edge touches only the nodes and cites only the edges that its span permits. |
 | L6 | Each edge touches the nodes that its span requires. |
@@ -179,6 +188,13 @@ A planned change is not true yet, so it cannot be a wiki page.
 - **The document type sets the layer.** Rejected: one requirement document can contain
   a domain rule, a use case and a command.
 - **Personas in the domain layer.** Rejected: a persona is an actor, not an entity.
+- **Ports in layer 2, and all structural links go down, as the dependencies of the
+  code do.** This is the model of ports and adapters (hexagonal architecture). Rejected:
+  the wiki is not code. It does not need to show the decoupling of the code. A reader
+  follows a use case outward, to its ports and drivers.
+- **One page for a port and one page for each implementation of the port.** Rejected:
+  the implementation page repeats the code and adds a step between the port and its
+  driver. The kind `adapter` is removed for this reason.
 - **Links of edge pages in the body only.** Rejected: a script cannot get the type of a
   body link.
 - **Links in the front matter and in the body.** Rejected: the two copies become
